@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<!-- saved from url=(0114)file:///C:/Users/Nicolas/OneDrive/Documents/Claude/Projects/Projet%20Ur%C3%A9thane/Solution_Isolation_Tracker.html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111">
+<title>Solution Isolation</title>
+<style>
+:root {
+  --or:#FF6B00; --or2:#cc5500; --org:rgba(255,107,0,.18);
+  --bg:#111; --s1:#1c1c1c; --s2:#262626; --s3:#303030;
+  --tx:#f0f0f0; --dim:#888; --brd:#363636;
+  --grn:#22c55e; --red:#ef4444; --r:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overscroll-behavior:none}
+body{max-width:430px;margin:0 auto;padding-bottom:84px}
+
+/* HEADER */
+.hdr{background:var(--s1);padding:13px 15px 11px;border-bottom:2.5px solid var(--or);position:sticky;top:0;z-index:100}
+.hdr-row{display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:16px;font-weight:900;color:var(--or);text-transform:uppercase;letter-spacing:1.5px}
+.hdr-badge{font-size:11px;background:var(--org);color:var(--or);padding:3px 10px;border-radius:20px;font-weight:700}
+.hdr-sub{font-size:11px;color:var(--dim);margin-top:3px;display:flex;gap:5px;align-items:center}
+.hdr-sub .dot{color:var(--or)}
+
+/* NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--s1);border-top:1px solid var(--brd);display:flex;z-index:100}
+.nb{flex:1;padding:9px 0 11px;background:none;border:none;color:var(--dim);font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .15s}
+.nb.on{color:var(--or)}
+.nb .ic{font-size:19px}
+
+/* VIEWS */
+.view{display:none;padding:13px 13px 0}
+.view.on{display:block}
+
+/* TOTALS BAR */
+.totbar{background:var(--s1);border:1.5px solid var(--or);border-radius:var(--r);padding:12px 8px;margin-bottom:13px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ti{text-align:center}
+.tv{font-size:20px;font-weight:900;color:var(--or);line-height:1}
+.tl{font-size:8px;color:var(--dim);text-transform:uppercase;margin-top:2px;letter-spacing:.3px}
+.tv.green{color:var(--grn)}
+
+/* CARDS */
+.card{background:var(--s1);border-radius:var(--r);padding:13px;margin-bottom:11px;border:1px solid var(--brd)}
+.card-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+.card-num{font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:1px}
+.cname{font-size:17px;font-weight:800}
+.pbadge{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--s2);color:var(--dim);white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.mi{background:var(--s2);border-radius:9px;padding:9px 5px;text-align:center}
+.mv{font-size:24px;font-weight:900;color:var(--or);line-height:1}
+.ml{font-size:8px;color:var(--dim);text-transform:uppercase;margin-top:3px}
+.jnotes{font-size:12px;color:var(--dim);padding:7px 9px;background:var(--s2);border-radius:8px;margin-bottom:10px}
+
+/* BONUS TAGS on card */
+.btags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.btag{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--org);color:var(--or);font-weight:700}
+
+/* PHOTO ROW */
+.prow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;margin-bottom:11px}
+.prow::-webkit-scrollbar{display:none}
+.pthumb{width:70px;height:70px;object-fit:cover;border-radius:8px;flex-shrink:0;cursor:pointer;border:1.5px solid var(--brd)}
+.pthumb.ph{background:var(--s2);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.padd{width:70px;height:70px;border:2px dashed var(--brd);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;color:var(--dim);cursor:pointer;flex-shrink:0;background:none;gap:1px}
+.padd span{font-size:8px;text-transform:uppercase}
+
+/* CARD ACTIONS */
+.cacts{display:flex;gap:7px}
+.bedit{flex:1;padding:10px;border:1px solid var(--brd);border-radius:9px;background:none;color:var(--tx);font-size:13px;cursor:pointer;font-weight:600;transition:background .15s}
+.bedit:active{background:var(--s2)}
+.bdel{padding:10px 14px;border:1px solid var(--brd);border-radius:9px;background:none;color:var(--dim);font-size:15px;cursor:pointer;transition:all .2s;font-weight:700}
+.bdel.confirm{border-color:var(--red);color:var(--red);font-size:11px;padding:10px 8px}
+
+/* EMPTY */
+.empty{text-align:center;padding:55px 20px;color:var(--dim)}
+.empty .ei{font-size:56px;margin-bottom:12px}
+.empty h3{font-size:16px;color:var(--tx);margin-bottom:5px;font-weight:700}
+.empty p{font-size:13px}
+
+/* FORM */
+.ftitle{font-size:17px;font-weight:800;color:var(--or);margin-bottom:17px;text-transform:uppercase;letter-spacing:1px}
+.fg{margin-bottom:16px;position:relative}
+.fl{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;font-weight:700}
+input[type=text]{width:100%;background:var(--s1);border:1.5px solid var(--brd);border-radius:11px;padding:13px 15px;color:var(--tx);font-size:16px;outline:none;-webkit-appearance:none}
+input[type=text]:focus{border-color:var(--or)}
+input[type=text]::placeholder{color:var(--dim)}
+
+/* COUNTER */
+.ctr{display:flex;align-items:center;background:var(--s1);border:1.5px solid var(--brd);border-radius:11px;overflow:hidden;height:62px}
+.cb{width:68px;height:100%;background:var(--s2);border:none;color:var(--tx);font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none;-webkit-user-select:none}
+.cb:active{background:var(--s3)}
+.cv{flex:1;text-align:center;font-size:30px;font-weight:900;color:var(--or)}
+
+/* PAYMENT */
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.popt{padding:13px 10px;background:var(--s1);border:1.5px solid var(--brd);border-radius:11px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--tx);user-select:none;transition:all .15s}
+.popt.on{border-color:var(--or);background:var(--org);color:var(--or)}
+.popt:active{opacity:.7}
+
+/* BONUS CHIPS */
+.bonus-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.bchip{display:flex;align-items:center;gap:8px;padding:12px 11px;background:var(--s1);border:1.5px solid var(--brd);border-radius:11px;cursor:pointer;user-select:none;transition:all .15s}
+.bchip.on{border-color:var(--or);background:var(--org)}
+.bchip .bico{font-size:20px;flex-shrink:0}
+.bchip .binfo{flex:1;min-width:0}
+.bchip .blbl{font-size:12px;font-weight:700;color:var(--tx);display:block}
+.bchip .bval{font-size:11px;color:var(--dim)}
+.bchip.on .bval{color:var(--or)}
+.bchip:active{opacity:.7}
+
+/* PHOTO UPLOAD */
+.pbox{background:var(--s1);border:1.5px dashed var(--brd);border-radius:11px;padding:11px}
+.fpgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
+.fpi{position:relative;aspect-ratio:1}
+.fpi img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.prm{position:absolute;top:-5px;right:-5px;background:var(--red);border:none;border-radius:50%;width:20px;height:20px;color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cambtn{width:100%;padding:13px;background:var(--s2);border:1px solid var(--brd);border-radius:9px;color:var(--tx);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.cambtn:active{background:var(--s3)}
+
+/* BUTTONS */
+.bprim{width:100%;padding:16px;background:var(--or);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;text-transform:uppercase;letter-spacing:.8px}
+.bprim:active{background:var(--or2)}
+.bsec{width:100%;padding:15px;background:transparent;border:1.5px solid var(--brd);border-radius:11px;color:var(--dim);font-size:14px;font-weight:600;cursor:pointer;margin-top:9px}
+.bsec:active{background:var(--s2)}
+.bdanger{width:100%;padding:14px;background:transparent;border:1.5px solid var(--red);border-radius:11px;color:var(--red);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:9px}
+
+/* REVENUE VIEW */
+.rev-summary{background:var(--s1);border:2px solid var(--grn);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.rev-total{text-align:center;margin-bottom:12px}
+.rev-total-val{font-size:42px;font-weight:900;color:var(--grn);line-height:1}
+.rev-total-lbl{font-size:12px;color:var(--dim);text-transform:uppercase;margin-top:3px}
+.rev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rev-stat{text-align:center;background:var(--s2);border-radius:9px;padding:9px 5px}
+.rev-stat-val{font-size:18px;font-weight:800;color:var(--or)}
+.rev-stat-lbl{font-size:9px;color:var(--dim);text-transform:uppercase;margin-top:2px}
+.rev-card{background:var(--s1);border-radius:var(--r);border:1px solid var(--brd);padding:13px;margin-bottom:10px}
+.rev-card-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rev-cname{font-size:16px;font-weight:800}
+.rev-amount{font-size:20px;font-weight:900;color:var(--grn)}
+.rev-lines{background:var(--s2);border-radius:8px;padding:10px;font-size:12px;line-height:1.8}
+.rev-line{display:flex;justify-content:space-between;color:var(--dim)}
+.rev-line.total-line{color:var(--tx);font-weight:700;border-top:1px solid var(--brd);margin-top:5px;padding-top:5px}
+.rev-line span:last-child{color:var(--or);font-weight:700}
+.rev-line.total-line span:last-child{color:var(--grn)}
+
+/* REPORT */
+.rbox{background:var(--s1);border:1px solid var(--brd);border-radius:var(--r);padding:14px;font-family:'Menlo','Courier New',monospace;font-size:12.5px;white-space:pre-wrap;color:var(--tx);margin-bottom:13px;line-height:1.75;word-break:break-word}
+.ract{display:flex;gap:9px;margin-bottom:9px}
+.bcopy{flex:1;padding:14px;background:var(--or);border:none;border-radius:11px;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.bshare{flex:1;padding:14px;background:transparent;border:1.5px solid var(--or);border-radius:11px;color:var(--or);font-size:14px;font-weight:800;cursor:pointer}
+
+/* SETTINGS */
+.scard{background:var(--s1);border-radius:var(--r);border:1px solid var(--brd);overflow:hidden;margin-bottom:13px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border-bottom:1px solid var(--brd)}
+.srow:last-child{border-bottom:none}
+.slbl{font-size:14px;font-weight:600}
+.sinput{background:var(--s2);border:1px solid var(--brd);border-radius:8px;padding:7px 11px;color:var(--tx);font-size:13px;text-align:right;width:110px;outline:none}
+.sinput:focus{border-color:var(--or)}
+
+/* FAB */
+.fab{position:fixed;bottom:92px;right:calc(50% - 210px);width:56px;height:56px;background:var(--or);border:none;border-radius:50%;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 4px 22px rgba(255,107,0,.55);display:flex;align-items:center;justify-content:center;z-index:90}
+.fab:active{transform:scale(.92)}
+
+/* PHOTO MODAL */
+.pmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:200;align-items:center;justify-content:center;flex-direction:column}
+.pmodal.on{display:flex}
+#mimg{max-width:100%;max-height:90vh;object-fit:contain;border-radius:6px}
+.mclose{position:absolute;top:15px;right:15px;background:rgba(255,255,255,.15);border:none;border-radius:50%;width:42px;height:42px;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mctr{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:5px 14px;border-radius:20px}
+
+/* CLIENT SUGGESTIONS */
+.sugg-box{position:absolute;left:0;right:0;top:100%;background:var(--s2);border:1px solid var(--or);border-radius:10px;z-index:50;overflow:hidden;display:none;margin-top:3px}
+.sugg-item{padding:12px 15px;font-size:15px;cursor:pointer;border-bottom:1px solid var(--brd)}
+.sugg-item:last-child{border-bottom:none}
+.sugg-item:active{background:var(--s3)}
+
+/* TOAST */
+.toast{position:fixed;bottom:93px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--grn);color:#fff;padding:9px 20px;border-radius:22px;font-size:13px;font-weight:700;z-index:300;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+
+/* SECTION TITLE */
+.stitle{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:10px;margin-top:5px}
+
+@media(max-width:375px){.tv{font-size:17px}.mv{font-size:21px}.totbar{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-row">
+    <h1>🏠 Solution Isolation</h1>
+    <div class="hdr-badge" id="hb-count">0 chantiers</div>
+  </div>
+  <div class="hdr-sub">
+    <span id="hb-date">Mardi 14 avril 2026</span><span class="dot">·</span>
+    <span id="hb-team">Team Charron</span><span class="dot">·</span>
+    <span id="hb-truck">Camion 1</span>
+  </div>
+</header>
+
+<!-- ═══ CHANTIERS ═══ -->
+<div class="view on" id="view-jobs">
+  <div class="totbar">
+    <div class="ti"><div class="tv" id="tt-jobs">0</div><div class="tl">Jobs</div></div>
+    <div class="ti"><div class="tv" id="tt-sacs">0</div><div class="tl">Sacs</div></div>
+    <div class="ti"><div class="tv" id="tt-styro">0</div><div class="tl">Styro</div></div>
+    <div class="ti"><div class="tv" id="tt-carton">0</div><div class="tl">Carton</div></div>
+    <div class="ti"><div class="tv green" id="tt-rev">0&nbsp;$</div><div class="tl">Revenus</div></div>
+  </div>
+  <div id="jobs-list"><div class="empty"><div class="ei">🏠</div><h3>Aucun chantier aujourd'hui</h3><p>Appuyez sur <strong style="color:var(--or)">+</strong> pour en ajouter un</p></div></div>
+</div>
+
+<!-- ═══ ADD / EDIT ═══ -->
+<div class="view" id="view-add">
+  <div class="ftitle" id="form-title">➕ Nouveau chantier</div>
+
+  <div class="fg">
+    <label class="fl">📋 Nom du client</label>
+    <input type="text" id="f-client" placeholder="ex: Jean Tremblay" autocapitalize="words" autocomplete="off" oninput="onClientInput()" onblur="hideSugg()">
+    <div class="sugg-box" id="sugg-box"></div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">🛍️ Sacs de laine</label>
+    <div class="ctr">
+      <button class="cb" ontouchstart="holdStart(&#39;sacs&#39;,-1)" ontouchend="holdStop()" onmousedown="holdStart(&#39;sacs&#39;,-1)" onmouseup="holdStop()">−</button>
+      <div class="cv" id="cv-sacs">0</div>
+      <button class="cb" ontouchstart="holdStart(&#39;sacs&#39;,1)" ontouchend="holdStop()" onmousedown="holdStart(&#39;sacs&#39;,1)" onmouseup="holdStop()">+</button>
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">🧱 Styrovent</label>
+    <div class="ctr">
+      <button class="cb" ontouchstart="holdStart(&#39;styro&#39;,-1)" ontouchend="holdStop()" onmousedown="holdStart(&#39;styro&#39;,-1)" onmouseup="holdStop()">−</button>
+      <div class="cv" id="cv-styro">0</div>
+      <button class="cb" ontouchstart="holdStart(&#39;styro&#39;,1)" ontouchend="holdStop()" onmousedown="holdStart(&#39;styro&#39;,1)" onmouseup="holdStop()">+</button>
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">📦 Cartons</label>
+    <div class="ctr">
+      <button class="cb" ontouchstart="holdStart(&#39;carton&#39;,-1)" ontouchend="holdStop()" onmousedown="holdStart(&#39;carton&#39;,-1)" onmouseup="holdStop()">−</button>
+      <div class="cv" id="cv-carton">0</div>
+      <button class="cb" ontouchstart="holdStart(&#39;carton&#39;,1)" ontouchend="holdStop()" onmousedown="holdStart(&#39;carton&#39;,1)" onmouseup="holdStop()">+</button>
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">💳 Mode de paiement</label>
+    <div class="pgrid">
+      <div class="popt on" data-v="Virement">💸 Virement</div>
+      <div class="popt" data-v="Comptant">💵 Comptant</div>
+      <div class="popt" data-v="Chèque">📝 Chèque</div>
+      <div class="popt" data-v="À facturer">🧾 À facturer</div>
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">💰 Bonus &amp; suppléments</label>
+    <div class="bonus-grid">
+      <div class="bchip" data-b="weekend" id="chip-weekend">
+        <span class="bico">📅</span>
+        <span class="binfo"><span class="blbl">Fin de semaine</span><span class="bval">Base 150$ / job</span></span>
+      </div>
+      <div class="bchip" data-b="big">
+        <span class="bico">📐</span>
+        <span class="binfo"><span class="blbl">1 500 pc+</span><span class="bval">× Double</span></span>
+      </div>
+      <div class="bchip" data-b="review">
+        <span class="bico">⭐</span>
+        <span class="binfo"><span class="blbl">Review Google</span><span class="bval">× Double</span></span>
+      </div>
+      <div class="bchip" data-b="amiante">
+        <span class="bico">☣️</span>
+        <span class="binfo"><span class="blbl">Amiante</span><span class="bval">+ 50 $</span></span>
+      </div>
+      <div class="bchip" data-b="cheminee">
+        <span class="bico">🏚️</span>
+        <span class="binfo"><span class="blbl">Cheminée</span><span class="bval">+ 25 $</span></span>
+      </div>
+      <div class="bchip" data-b="route">
+        <span class="bico">🚗</span>
+        <span class="binfo"><span class="blbl">Route</span><span class="bval">+ 75 $</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">📷 Photos</label>
+    <div class="pbox">
+      <div class="fpgrid" id="fp-grid"></div>
+      <button class="cambtn" onclick="document.getElementById(&#39;cam-form&#39;).click()">📷 Prendre / Ajouter une photo</button>
+      <input type="file" id="cam-form" accept="image/*" capture="environment" multiple="" style="display:none" onchange="onFormPhotos(event)">
+    </div>
+  </div>
+
+  <div class="fg">
+    <label class="fl">📝 Notes (optionnel)</label>
+    <input type="text" id="f-notes" placeholder="ex: accès difficile, grenier chaud...">
+  </div>
+
+  <button class="bprim" onclick="saveJob()">✅ Enregistrer le chantier</button>
+  <button class="bsec" onclick="cancelForm()">Annuler</button>
+  <div style="height:14px"></div>
+</div>
+
+<!-- ═══ REVENUS ═══ -->
+<div class="view" id="view-revenus">
+  <div class="rev-summary" id="rev-summary">
+    <div class="rev-total">
+      <div class="rev-total-val">0&nbsp;$</div>
+      <div class="rev-total-lbl">Revenus du jour</div>
+    </div>
+    <div class="rev-stats">
+      <div class="rev-stat"><div class="rev-stat-val">0</div><div class="rev-stat-lbl">Chantiers</div></div>
+      <div class="rev-stat"><div class="rev-stat-val">0&nbsp;$</div><div class="rev-stat-lbl">Moyenne</div></div>
+      <div class="rev-stat"><div class="rev-stat-val">0&nbsp;$</div><div class="rev-stat-lbl">Proj. semaine</div></div>
+    </div></div>
+  <div class="stitle">Détail par chantier</div>
+  <div id="rev-list"><div class="empty"><div class="ei">💰</div><h3>Aucun chantier</h3><p>Ajoutez des chantiers pour voir le calcul</p></div></div>
+</div>
+
+<!-- ═══ RAPPORT ═══ -->
+<div class="view" id="view-rapport">
+  <div class="rbox" id="rbox">Mardi 14 avril 2026 — Team Charron — Camion 1
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Aucun chantier enregistré.</div>
+  <div class="ract">
+    <button class="bcopy" onclick="copyReport()">📋 Copier</button>
+    <button class="bshare" onclick="shareReport()">📤 WhatsApp</button>
+  </div>
+  <p style="font-size:11px;color:var(--dim);text-align:center;margin-top:5px">Texte prêt à coller dans WhatsApp ou SMS</p>
+</div>
+
+<!-- ═══ RÉGLAGES ═══ -->
+<div class="view" id="view-settings">
+  <div class="scard">
+    <div class="srow"><span class="slbl">Équipe</span><input class="sinput" id="s-team" placeholder="Team Charron" oninput="saveSett()"></div>
+    <div class="srow"><span class="slbl">Camion</span><input class="sinput" id="s-truck" placeholder="Camion 1" oninput="saveSett()"></div>
+    <div class="srow"><span class="slbl">Taux semaine</span><input class="sinput" id="s-rate-wk" type="text" placeholder="125" oninput="saveSett()"><span style="font-size:13px;color:var(--dim);margin-left:4px">$/job</span></div>
+    <div class="srow"><span class="slbl">Taux week-end</span><input class="sinput" id="s-rate-we" type="text" placeholder="150" oninput="saveSett()"><span style="font-size:13px;color:var(--dim);margin-left:4px">$/job</span></div>
+  </div>
+
+  <div class="stitle" style="margin-top:5px">Clients sauvegardés</div>
+  <div class="scard" id="clients-card"><div style="padding:14px 15px;font-size:13px;color:var(--dim)">Aucun client sauvegardé</div></div>
+
+  <br>
+  <button class="bdanger" onclick="confirmClear()">🗑️ Effacer tous les chantiers d'aujourd'hui</button>
+  <button class="bdanger" onclick="confirmClearClients()">👥 Effacer la liste de clients</button>
+
+  <p style="font-size:11px;color:var(--dim);text-align:center;margin-top:16px;line-height:1.6">
+    Solution Isolation Tracker v2.0<br>
+    Données et photos stockées localement sur votre téléphone<br>
+    Fonctionne sans connexion internet
+  </p>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openForm(null)">+</button>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb on" data-v="jobs" onclick="goTo(&#39;jobs&#39;)"><span class="ic">🏠</span><span>Chantiers</span></button>
+  <button class="nb" data-v="revenus" onclick="goTo(&#39;revenus&#39;)"><span class="ic">💰</span><span>Revenus</span></button>
+  <button class="nb" data-v="rapport" onclick="goTo(&#39;rapport&#39;)"><span class="ic">📊</span><span>Rapport</span></button>
+  <button class="nb" data-v="settings" onclick="goTo(&#39;settings&#39;)"><span class="ic">⚙️</span><span>Réglages</span></button>
+</nav>
+
+<!-- PHOTO MODAL -->
+<div class="pmodal" id="pmodal">
+  <button class="mclose" id="mclose">✕</button>
+  <img id="mimg" src="file:///C:/Users/Nicolas/OneDrive/Documents/Claude/Projects/Projet%20Ur%C3%A9thane/Solution_Isolation_Tracker.html" alt="">
+  <div class="mctr" id="mctr"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Camera input for existing jobs -->
+<input type="file" id="cam-extra" accept="image/*" capture="environment" multiple="" style="display:none">
+
+<script>
+/* ──────────────────────────────────────────────────
+   INDEXEDDB — stockage photos illimité
+────────────────────────────────────────────────── */
+let idb = null;
+const photoMem = new Map(); // cache session: id → dataUrl
+
+function openDB() {
+  return new Promise(res => {
+    if (!window.indexedDB) { res(null); return; }
+    const r = indexedDB.open('si_photos_v1', 1);
+    r.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('photos'))
+        db.createObjectStore('photos', { keyPath: 'id' });
+    };
+    r.onsuccess  = e => { idb = e.target.result; res(idb); };
+    r.onerror    = ()  => res(null);
+    r.onblocked  = ()  => res(null);
+  });
+}
+
+function dbPut(id, dataUrl, jobId) {
+  if (!idb) return Promise.resolve();
+  return new Promise(res => {
+    try {
+      const tx = idb.transaction('photos', 'readwrite');
+      tx.objectStore('photos').put({ id, dataUrl, jobId, ts: Date.now() });
+      tx.oncomplete = res; tx.onerror = res;
+    } catch(e) { res(); }
+  });
+}
+
+function dbGet(id) {
+  if (photoMem.has(id)) return Promise.resolve(photoMem.get(id));
+  if (!idb) return Promise.resolve(null);
+  return new Promise(res => {
+    try {
+      const tx = idb.transaction('photos', 'readonly');
+      const r  = tx.objectStore('photos').get(id);
+      r.onsuccess = () => {
+        const u = r.result?.dataUrl || null;
+        if (u) photoMem.set(id, u);
+        res(u);
+      };
+      r.onerror = () => res(null);
+    } catch(e) { res(null); }
+  });
+}
+
+function dbDel(ids) {
+  if (!idb || !ids?.length) return;
+  try {
+    const tx = idb.transaction('photos', 'readwrite');
+    ids.forEach(id => { tx.objectStore('photos').delete(id); photoMem.delete(id); });
+  } catch(e) {}
+}
+
+/* ──────────────────────────────────────────────────
+   LOCALSTORAGE
+────────────────────────────────────────────────── */
+function dayKey() {
+  const d = new Date();
+  return `si_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+}
+
+function getDay()    { try { return JSON.parse(localStorage.getItem(dayKey()) || '{"jobs":[]}'); } catch { return { jobs:[] }; } }
+function setDay(d)   { try { localStorage.setItem(dayKey(), JSON.stringify(d)); } catch(e) { toast('⚠️ Stockage plein', true); } }
+function getSett()   { try { return JSON.parse(localStorage.getItem('si_sett') || '{}'); } catch { return {}; } }
+function setSett(s)  { localStorage.setItem('si_sett', JSON.stringify(s)); }
+function getClients(){ try { return JSON.parse(localStorage.getItem('si_clients') || '[]'); } catch { return []; } }
+function setClients(a){ localStorage.setItem('si_clients', JSON.stringify(a)); }
+
+function addClient(name) {
+  if (!name) return;
+  let cl = getClients().filter(c => c !== name);
+  cl.unshift(name);
+  if (cl.length > 120) cl = cl.slice(0, 120);
+  setClients(cl);
+}
+
+/* ──────────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────────── */
+let editId     = null;
+let formPhotos = [];    // [{id, dataUrl}]
+let addToJobId = null;
+let holdT      = null;
+let holdI      = null;
+const delConfirm = {}; // jobId → timeout
+let modalPhotos  = [];
+let modalIdx     = 0;
+
+/* ──────────────────────────────────────────────────
+   INIT
+────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', async () => {
+  await openDB();
+
+  const s = getSett();
+  document.getElementById('s-team').value    = s.team    || 'Team Charron';
+  document.getElementById('s-truck').value   = s.truck   || 'Camion 1';
+  document.getElementById('s-rate-wk').value = s.rateWk  || '125';
+  document.getElementById('s-rate-we').value = s.rateWe  || '150';
+
+  renderHeader();
+  renderJobs();
+  renderRevenu();
+  renderReport();
+  renderClientList();
+
+  // Weekend auto-detect
+  const dow = new Date().getDay();
+  if (dow === 0 || dow === 6) chipOn('weekend', true);
+
+  // Event delegation — jobs list
+  document.getElementById('jobs-list').addEventListener('click', onJobsClick);
+
+  // Bonus chips
+  document.querySelectorAll('.bchip').forEach(c =>
+    c.addEventListener('click', () => { c.classList.toggle('on'); }));
+
+  // Payment opts
+  document.querySelectorAll('.popt').forEach(o =>
+    o.addEventListener('click', () => {
+      document.querySelectorAll('.popt').forEach(x => x.classList.remove('on'));
+      o.classList.add('on');
+    }));
+
+  // Extra camera
+  document.getElementById('cam-extra').addEventListener('change', onExtraPhotos);
+
+  // Photo modal swipe
+  setupSwipe();
+
+  document.getElementById('mclose').onclick = closeModal;
+  document.getElementById('pmodal').onclick  = e => { if (e.target === e.currentTarget) closeModal(); };
+});
+
+/* ──────────────────────────────────────────────────
+   NAVIGATION
+────────────────────────────────────────────────── */
+function goTo(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.getElementById('view-' + name).classList.add('on');
+  document.querySelector(`[data-v="${name}"]`)?.classList.add('on');
+  document.getElementById('fab').style.display = (name === 'jobs') ? 'flex' : 'none';
+  window.scrollTo(0, 0);
+  if (name === 'rapport')  renderReport();
+  if (name === 'revenus')  renderRevenu();
+  if (name === 'settings') renderClientList();
+}
+
+function openForm(jobId) {
+  editId = jobId;
+  formPhotos = [];
+
+  if (jobId) {
+    const job = getDay().jobs.find(j => j.id === jobId);
+    if (job) {
+      document.getElementById('f-client').value = job.client;
+      setCv('sacs',   job.sacs);
+      setCv('styro',  job.styro);
+      setCv('carton', job.carton);
+      document.getElementById('f-notes').value = job.notes || '';
+      document.querySelectorAll('.popt').forEach(o =>
+        o.classList.toggle('on', o.dataset.v === job.payment));
+      const b = job.bonuses || {};
+      ['weekend','big','review','amiante','cheminee','route'].forEach(k =>
+        chipOn(k, !!b[k]));
+      formPhotos = (job.photoIds || []).map(id => ({ id, dataUrl: photoMem.get(id) || null }));
+    }
+    document.getElementById('form-title').textContent = '✏️ Modifier le chantier';
+  } else {
+    document.getElementById('f-client').value = '';
+    setCv('sacs',0); setCv('styro',0); setCv('carton',0);
+    document.getElementById('f-notes').value = '';
+    document.querySelectorAll('.popt').forEach((o,i) => o.classList.toggle('on', i===0));
+    ['weekend','big','review','amiante','cheminee','route'].forEach(k => chipOn(k, false));
+    const dow = new Date().getDay();
+    if (dow === 0 || dow === 6) chipOn('weekend', true);
+    document.getElementById('form-title').textContent = '➕ Nouveau chantier';
+  }
+
+  renderFormPhotos();
+  loadFormPhotos();
+
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.getElementById('view-add').classList.add('on');
+  document.getElementById('fab').style.display = 'none';
+  window.scrollTo(0, 0);
+  setTimeout(() => document.getElementById('f-client').focus(), 300);
+}
+
+function cancelForm() { goTo('jobs'); }
+
+async function loadFormPhotos() {
+  for (let i = 0; i < formPhotos.length; i++) {
+    if (!formPhotos[i].dataUrl) {
+      const url = await dbGet(formPhotos[i].id);
+      if (url) { formPhotos[i].dataUrl = url; renderFormPhotos(); }
+    }
+  }
+}
+
+/* ──────────────────────────────────────────────────
+   SETTINGS
+────────────────────────────────────────────────── */
+function saveSett() {
+  setSett({
+    team:   document.getElementById('s-team').value  || 'Team Charron',
+    truck:  document.getElementById('s-truck').value || 'Camion 1',
+    rateWk: document.getElementById('s-rate-wk').value || '125',
+    rateWe: document.getElementById('s-rate-we').value || '150',
+  });
+  renderHeader();
+  renderRevenu();
+}
+
+/* ──────────────────────────────────────────────────
+   HEADER
+────────────────────────────────────────────────── */
+function renderHeader() {
+  const s = getSett();
+  const d = getDay();
+  const n = d.jobs.length;
+  document.getElementById('hb-date').textContent  = dateFr(new Date());
+  document.getElementById('hb-team').textContent  = s.team  || 'Team Charron';
+  document.getElementById('hb-truck').textContent = s.truck || 'Camion 1';
+  document.getElementById('hb-count').textContent = `${n} chantier${n!==1?'s':''}`;
+}
+
+/* ──────────────────────────────────────────────────
+   COUNTER
+────────────────────────────────────────────────── */
+function setCv(id, v) { document.getElementById('cv-'+id).textContent = Math.max(0,+v||0); }
+function getCv(id)    { return parseInt(document.getElementById('cv-'+id).textContent)||0; }
+
+function holdStart(id, d) {
+  holdStop();
+  setCv(id, getCv(id)+d);
+  holdT = setTimeout(() => { holdI = setInterval(() => setCv(id, getCv(id)+d), 80); }, 450);
+}
+function holdStop() { clearTimeout(holdT); clearInterval(holdI); }
+
+/* ──────────────────────────────────────────────────
+   BONUS CHIPS
+────────────────────────────────────────────────── */
+function chipOn(k, v) {
+  document.querySelector(`[data-b="${k}"]`)?.classList.toggle('on', v);
+}
+function getBonus(k) { return !!document.querySelector(`[data-b="${k}"]`)?.classList.contains('on'); }
+function getBonuses() {
+  return { weekend:getBonus('weekend'), big:getBonus('big'), review:getBonus('review'),
+           amiante:getBonus('amiante'), cheminee:getBonus('cheminee'), route:getBonus('route') };
+}
+
+/* ──────────────────────────────────────────────────
+   REVENUE CALC
+────────────────────────────────────────────────── */
+function calcRev(job) {
+  const s  = getSett();
+  const b  = job.bonuses || {};
+  let base = b.weekend ? parseFloat(s.rateWe||150) : parseFloat(s.rateWk||125);
+  if (b.big)     base *= 2;
+  if (b.review)  base *= 2;
+  let extra = 0;
+  if (b.amiante)  extra += 50;
+  if (b.cheminee) extra += 25;
+  if (b.route)    extra += 75;
+  return base + extra;
+}
+
+function revLines(job) {
+  const s = getSett();
+  const b = job.bonuses || {};
+  const lines = [];
+  let base = b.weekend ? parseFloat(s.rateWe||150) : parseFloat(s.rateWk||125);
+  lines.push(['Base (' + (b.weekend?'week-end':'semaine') + ')', fmt(base)]);
+  if (b.big)    { base *= 2; lines.push(['× 2 (1500 pc+)', fmt(base)+'→']); }
+  if (b.review) { base *= 2; lines.push(['× 2 (Review Google)', fmt(base)+'→']); }
+  if (b.amiante)  lines.push(['+ Amiante', '+50 $']);
+  if (b.cheminee) lines.push(['+ Cheminée', '+25 $']);
+  if (b.route)    lines.push(['+ Route',    '+75 $']);
+  return lines;
+}
+
+/* ──────────────────────────────────────────────────
+   PHOTOS — FORM
+────────────────────────────────────────────────── */
+async function compress(file, maxW=1100) {
+  return new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        let w=img.width, h=img.height;
+        if (w>maxW) { h=Math.round(h*maxW/w); w=maxW; }
+        cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        res(cv.toDataURL('image/jpeg', .72));
+      };
+      img.src = e.target.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+async function onFormPhotos(e) {
+  for (const f of Array.from(e.target.files)) {
+    const id  = 'p' + Date.now() + Math.random().toString(36).slice(2,6);
+    const url = await compress(f);
+    await dbPut(id, url, editId||'pending');
+    photoMem.set(id, url);
+    formPhotos.push({ id, dataUrl: url });
+  }
+  renderFormPhotos();
+  e.target.value = '';
+}
+
+function renderFormPhotos() {
+  const g = document.getElementById('fp-grid');
+  g.innerHTML = '';
+  formPhotos.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'fpi';
+    d.innerHTML = `<img src="${p.dataUrl||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}">
+      <button class="prm" onclick="rmFormPhoto(${i})">×</button>`;
+    g.appendChild(d);
+  });
+}
+
+function rmFormPhoto(i) { formPhotos.splice(i,1); renderFormPhotos(); }
+
+async function onExtraPhotos(e) {
+  if (!addToJobId) return;
+  const day = getDay();
+  const job = day.jobs.find(j => j.id === addToJobId);
+  if (!job) return;
+  if (!job.photoIds) job.photoIds = [];
+  for (const f of Array.from(e.target.files)) {
+    const id  = 'p' + Date.now() + Math.random().toString(36).slice(2,6);
+    const url = await compress(f);
+    await dbPut(id, url, addToJobId);
+    photoMem.set(id, url);
+    job.photoIds.push(id);
+    // Add thumb to DOM immediately
+    const row = document.getElementById('pr-' + addToJobId);
+    if (row) {
+      const img = document.createElement('img');
+      img.className = 'pthumb';
+      img.src = url;
+      img.dataset.action = 'photo';
+      img.dataset.jid = addToJobId;
+      img.dataset.pi  = job.photoIds.length - 1;
+      img.loading = 'lazy';
+      row.insertBefore(img, row.querySelector('.padd'));
+    }
+  }
+  setDay(day);
+  toast('📷 Photos ajoutées !');
+  e.target.value = '';
+  addToJobId = null;
+}
+
+/* ──────────────────────────────────────────────────
+   SAVE / DELETE JOB
+────────────────────────────────────────────────── */
+async function saveJob() {
+  const client = document.getElementById('f-client').value.trim();
+  if (!client) { toast('⚠️ Entrez le nom du client', true); document.getElementById('f-client').focus(); return; }
+  addClient(client);
+
+  const job = {
+    client,
+    sacs:     getCv('sacs'),
+    styro:    getCv('styro'),
+    carton:   getCv('carton'),
+    payment:  document.querySelector('.popt.on')?.dataset.v || 'Virement',
+    notes:    document.getElementById('f-notes').value.trim(),
+    photoIds: formPhotos.map(p => p.id),
+    bonuses:  getBonuses(),
+  };
+
+  const day = getDay();
+  if (editId) {
+    const idx = day.jobs.findIndex(j => j.id === editId);
+    if (idx >= 0) {
+      const old = day.jobs[idx];
+      // Remove photos that were removed
+      const removed = (old.photoIds||[]).filter(id => !job.photoIds.includes(id));
+      dbDel(removed);
+      day.jobs[idx] = { ...old, ...job };
+    }
+  } else {
+    day.jobs.push({ id: 'j'+Date.now(), createdAt: Date.now(), ...job });
+  }
+  setDay(day);
+  renderJobs();
+  goTo('jobs');
+  toast(editId ? '✅ Chantier modifié !' : '✅ Chantier ajouté !');
+}
+
+function deleteJob(id) {
+  const day = getDay();
+  const job = day.jobs.find(j => j.id === id);
+  if (!job) return;
+  dbDel(job.photoIds || []);
+  day.jobs = day.jobs.filter(j => j.id !== id);
+  setDay(day);
+  renderJobs();
+  renderRevenu();
+  toast('🗑️ Chantier supprimé');
+}
+
+/* ──────────────────────────────────────────────────
+   EVENT DELEGATION — jobs list
+────────────────────────────────────────────────── */
+function onJobsClick(e) {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  e.stopPropagation();
+  const action = btn.dataset.action;
+  const jid    = btn.dataset.jid || btn.closest('[data-jid]')?.dataset.jid;
+
+  if (action === 'edit')  { openForm(jid); return; }
+
+  if (action === 'del') {
+    if (delConfirm[jid]) {
+      // 2nd tap → confirm delete
+      clearTimeout(delConfirm[jid]);
+      delete delConfirm[jid];
+      deleteJob(jid);
+    } else {
+      // 1st tap → ask
+      btn.textContent = '✅ Confirmer?';
+      btn.classList.add('confirm');
+      delConfirm[jid] = setTimeout(() => {
+        delete delConfirm[jid];
+        btn.textContent = '🗑️';
+        btn.classList.remove('confirm');
+      }, 3000);
+    }
+    return;
+  }
+
+  if (action === 'addphoto') {
+    addToJobId = jid;
+    document.getElementById('cam-extra').click();
+    return;
+  }
+
+  if (action === 'photo') {
+    const job = getDay().jobs.find(j => j.id === jid);
+    if (!job?.photoIds?.length) return;
+    const pi = parseInt(btn.dataset.pi || 0);
+    openModal(job.photoIds, pi);
+    return;
+  }
+}
+
+/* ──────────────────────────────────────────────────
+   RENDER JOBS
+────────────────────────────────────────────────── */
+function renderJobs() {
+  const day  = getDay();
+  const jobs = day.jobs;
+  const ts   = jobs.reduce((a,j)=>a+j.sacs,0);
+  const tv   = jobs.reduce((a,j)=>a+j.styro,0);
+  const tc   = jobs.reduce((a,j)=>a+j.carton,0);
+  const tr   = jobs.reduce((a,j)=>a+calcRev(j),0);
+  document.getElementById('tt-jobs').textContent   = jobs.length;
+  document.getElementById('tt-sacs').textContent   = ts;
+  document.getElementById('tt-styro').textContent  = tv;
+  document.getElementById('tt-carton').textContent = tc;
+  document.getElementById('tt-rev').textContent    = fmt(tr);
+  renderHeader();
+
+  const el = document.getElementById('jobs-list');
+  if (!jobs.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">🏠</div><h3>Aucun chantier aujourd'hui</h3><p>Appuyez sur <strong style="color:var(--or)">+</strong> pour en ajouter un</p></div>`;
+    return;
+  }
+
+  el.innerHTML = jobs.map((job, i) => {
+    const b    = job.bonuses || {};
+    const tags = [];
+    if (b.weekend)  tags.push('📅 Week-end');
+    if (b.big)      tags.push('📐 1500pc ×2');
+    if (b.review)   tags.push('⭐ Review ×2');
+    if (b.amiante)  tags.push('☣️ Amiante +50$');
+    if (b.cheminee) tags.push('🏚️ Cheminée +25$');
+    if (b.route)    tags.push('🚗 Route +75$');
+    const rev = calcRev(job);
+
+    return `<div class="card" data-jid="${job.id}">
+      <div class="card-hdr">
+        <div>
+          <div class="card-num">Chantier ${i+1}</div>
+          <div class="cname">${esc(job.client)}</div>
+        </div>
+        <div>
+          <div class="pbadge">${pEmoji(job.payment)} ${job.payment}</div>
+          <div style="text-align:right;font-size:14px;font-weight:800;color:var(--grn);margin-top:4px">${fmt(rev)}</div>
+        </div>
+      </div>
+      <div class="mgrid">
+        <div class="mi"><div class="mv">${job.sacs}</div><div class="ml">🛍️ Sacs</div></div>
+        <div class="mi"><div class="mv">${job.styro}</div><div class="ml">🧱 Styrovent</div></div>
+        <div class="mi"><div class="mv">${job.carton}</div><div class="ml">📦 Cartons</div></div>
+      </div>
+      ${tags.length ? `<div class="btags">${tags.map(t=>`<span class="btag">${t}</span>`).join('')}</div>` : ''}
+      ${job.notes ? `<div class="jnotes">📝 ${esc(job.notes)}</div>` : ''}
+      <div class="prow" id="pr-${job.id}">
+        <button class="padd" data-action="addphoto" data-jid="${job.id}">📷<span>Photo</span></button>
+      </div>
+      <div class="cacts">
+        <button class="bedit" data-action="edit" data-jid="${job.id}">✏️ Modifier</button>
+        <button class="bdel"  data-action="del"  data-jid="${job.id}">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Load photos async per job
+  jobs.forEach(job => {
+    if (job.photoIds?.length) loadCardPhotos(job.id, job.photoIds);
+  });
+}
+
+async function loadCardPhotos(jobId, ids) {
+  const row = document.getElementById('pr-' + jobId);
+  if (!row) return;
+  const addBtn = row.querySelector('.padd');
+  for (let i = 0; i < ids.length; i++) {
+    const url = await dbGet(ids[i]);
+    if (!url || !row) continue;
+    const img = document.createElement('img');
+    img.className = 'pthumb';
+    img.src = url;
+    img.dataset.action = 'photo';
+    img.dataset.jid = jobId;
+    img.dataset.pi  = i;
+    img.loading = 'lazy';
+    if (row.contains(addBtn)) row.insertBefore(img, addBtn);
+    else row.appendChild(img);
+  }
+}
+
+/* ──────────────────────────────────────────────────
+   RENDER REVENUS
+────────────────────────────────────────────────── */
+function renderRevenu() {
+  const jobs = getDay().jobs;
+  const total = jobs.reduce((a,j) => a+calcRev(j), 0);
+  const avg   = jobs.length ? Math.round(total/jobs.length) : 0;
+
+  document.getElementById('rev-summary').innerHTML = `
+    <div class="rev-total">
+      <div class="rev-total-val">${fmt(total)}</div>
+      <div class="rev-total-lbl">Revenus du jour</div>
+    </div>
+    <div class="rev-stats">
+      <div class="rev-stat"><div class="rev-stat-val">${jobs.length}</div><div class="rev-stat-lbl">Chantiers</div></div>
+      <div class="rev-stat"><div class="rev-stat-val">${fmt(avg)}</div><div class="rev-stat-lbl">Moyenne</div></div>
+      <div class="rev-stat"><div class="rev-stat-val">${fmt(total*5)}</div><div class="rev-stat-lbl">Proj. semaine</div></div>
+    </div>`;
+
+  if (!jobs.length) {
+    document.getElementById('rev-list').innerHTML = `<div class="empty"><div class="ei">💰</div><h3>Aucun chantier</h3><p>Ajoutez des chantiers pour voir le calcul</p></div>`;
+    return;
+  }
+
+  document.getElementById('rev-list').innerHTML = jobs.map(job => {
+    const rev   = calcRev(job);
+    const lines = revLines(job);
+    return `<div class="rev-card">
+      <div class="rev-card-hdr">
+        <div class="rev-cname">${esc(job.client)}</div>
+        <div class="rev-amount">${fmt(rev)}</div>
+      </div>
+      <div class="rev-lines">
+        ${lines.map(([l,v]) => `<div class="rev-line"><span>${l}</span><span>${v}</span></div>`).join('')}
+        <div class="rev-line total-line"><span>💰 Total</span><span>${fmt(rev)}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────────────────
+   RENDER RAPPORT
+────────────────────────────────────────────────── */
+function renderReport() {
+  const day  = getDay();
+  const s    = getSett();
+  const jobs = day.jobs;
+  const L    = [];
+
+  L.push(`${dateFr(new Date())} — ${s.team||'Team Charron'} — ${s.truck||'Camion 1'}`);
+  L.push('━'.repeat(34));
+
+  if (!jobs.length) { L.push('\nAucun chantier enregistré.'); }
+  else {
+    jobs.forEach((job, i) => {
+      L.push(`\n${i+1}. ${job.client}`);
+      L.push(`   🛍️ ${job.sacs} sac${job.sacs!==1?'s':''} · 🧱 ${job.styro} styrovent · 📦 ${job.carton} carton${job.carton!==1?'s':''}`);
+      L.push(`   ${pEmoji(job.payment)} ${job.payment}`);
+      const b = job.bonuses || {};
+      const tags = [];
+      if (b.big)      tags.push('1500pc ×2');
+      if (b.review)   tags.push('Review ×2');
+      if (b.amiante)  tags.push('Amiante +50$');
+      if (b.cheminee) tags.push('Cheminée +25$');
+      if (b.route)    tags.push('Route +75$');
+      if (tags.length) L.push(`   ✨ ${tags.join(' · ')}`);
+      if (job.notes)   L.push(`   📝 ${job.notes}`);
+    });
+    L.push('\n' + '━'.repeat(34));
+    L.push(`TOTAL — ${jobs.length} chantier${jobs.length!==1?'s':''}`);
+    const ts = jobs.reduce((a,j)=>a+j.sacs,0);
+    const tv = jobs.reduce((a,j)=>a+j.styro,0);
+    const tc = jobs.reduce((a,j)=>a+j.carton,0);
+    const tr = jobs.reduce((a,j)=>a+calcRev(j),0);
+    L.push(`🛍️ ${ts} sacs · 🧱 ${tv} styrovent · 📦 ${tc} cartons`);
+    L.push(`💰 Revenus estimés: ${fmt(tr)}`);
+  }
+  document.getElementById('rbox').textContent = L.join('\n');
+}
+
+function copyReport() {
+  const txt = document.getElementById('rbox').textContent;
+  if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => toast('📋 Rapport copié !')); }
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta); toast('📋 Rapport copié !');
+  }
+}
+
+function shareReport() {
+  const txt = document.getElementById('rbox').textContent;
+  if (navigator.share) { navigator.share({ text: txt }).catch(()=>{}); }
+  else { window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank'); }
+}
+
+/* ──────────────────────────────────────────────────
+   RENDER CLIENT LIST (settings)
+────────────────────────────────────────────────── */
+function renderClientList() {
+  const cl = getClients();
+  const el = document.getElementById('clients-card');
+  if (!cl.length) {
+    el.innerHTML = `<div style="padding:14px 15px;font-size:13px;color:var(--dim)">Aucun client sauvegardé</div>`;
+    return;
+  }
+  el.innerHTML = cl.slice(0,10).map(c =>
+    `<div class="srow" style="padding:10px 15px"><span style="font-size:13px">${esc(c)}</span></div>`
+  ).join('') + (cl.length>10 ? `<div class="srow" style="padding:10px 15px;color:var(--dim);font-size:12px">+${cl.length-10} autres...</div>` : '');
+}
+
+function confirmClear() {
+  if (!confirm('Effacer tous les chantiers d\'aujourd\'hui ?')) return;
+  const day = getDay();
+  day.jobs.forEach(j => dbDel(j.photoIds||[]));
+  setDay({ jobs:[] });
+  renderJobs(); renderRevenu();
+  toast('Journée effacée');
+}
+
+function confirmClearClients() {
+  if (!confirm('Effacer la liste de clients sauvegardés ?')) return;
+  setClients([]);
+  renderClientList();
+  toast('Liste effacée');
+}
+
+/* ──────────────────────────────────────────────────
+   CLIENT AUTOCOMPLETE
+────────────────────────────────────────────────── */
+let suggTimeout;
+function onClientInput() {
+  clearTimeout(suggTimeout);
+  const q = document.getElementById('f-client').value.trim();
+  if (!q) { hideSugg(); return; }
+  suggTimeout = setTimeout(() => {
+    const matches = getClients().filter(c => c.toLowerCase().includes(q.toLowerCase())).slice(0,5);
+    const box = document.getElementById('sugg-box');
+    if (!matches.length) { box.style.display='none'; return; }
+    box.innerHTML = matches.map(c =>
+      `<div class="sugg-item" onmousedown="pickClient('${esc(c)}')">${esc(c)}</div>`
+    ).join('');
+    box.style.display = 'block';
+  }, 150);
+}
+
+function pickClient(name) {
+  document.getElementById('f-client').value = name;
+  hideSugg();
+}
+
+function hideSugg() {
+  setTimeout(() => { document.getElementById('sugg-box').style.display = 'none'; }, 200);
+}
+
+/* ──────────────────────────────────────────────────
+   PHOTO MODAL
+────────────────────────────────────────────────── */
+async function openModal(photoIds, idx) {
+  modalPhotos = photoIds;
+  modalIdx    = idx;
+  await showModalPhoto();
+  document.getElementById('pmodal').classList.add('on');
+}
+
+async function showModalPhoto() {
+  const url = await dbGet(modalPhotos[modalIdx]);
+  if (url) document.getElementById('mimg').src = url;
+  const n = modalPhotos.length;
+  document.getElementById('mctr').textContent = n>1 ? `${modalIdx+1} / ${n}` : '';
+}
+
+function closeModal() { document.getElementById('pmodal').classList.remove('on'); }
+
+function setupSwipe() {
+  let sx=0;
+  const m = document.getElementById('pmodal');
+  m.addEventListener('touchstart', e => { sx=e.touches[0].clientX; }, {passive:true});
+  m.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx)<40) return;
+    if (dx<0 && modalIdx<modalPhotos.length-1) { modalIdx++; showModalPhoto(); }
+    if (dx>0 && modalIdx>0)                    { modalIdx--; showModalPhoto(); }
+  });
+}
+
+/* ──────────────────────────────────────────────────
+   UTILS
+────────────────────────────────────────────────── */
+const DAYS  = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const MOIS  = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function dateFr(d) { return `${DAYS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()}`; }
+function fmt(n) { return n.toLocaleString('fr-CA', {style:'currency',currency:'CAD',maximumFractionDigits:0}).replace('CA','').trim(); }
+function pEmoji(p) { return {Virement:'💸',Comptant:'💵','Chèque':'📝','À facturer':'🧾'}[p]||'💳'; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let toastTmr;
+function toast(msg, isErr=false) {
+  const t = document.getElementById('toast');
+  clearTimeout(toastTmr);
+  t.textContent = msg;
+  t.className = 'toast on' + (isErr?' err':'');
+  toastTmr = setTimeout(() => { t.className='toast'; }, 2800);
+}
+</script>
+
+
+</body></html>
